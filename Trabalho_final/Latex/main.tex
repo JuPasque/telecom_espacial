@@ -1,0 +1,737 @@
+\documentclass[a4paper, 10pt]{article}
+
+\setlength{\headheight}{34.54448pt}
+\addtolength{\topmargin}{-32.54448pt}
+\setlength{\headsep}{10pt}
+\usepackage[numbers]{natbib}
+\usepackage[portuguese]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\DeclareUnicodeCharacter{00B0}{\ifmmode^\circ\else\textdegree\fi}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{color}
+\usepackage{indentfirst}
+\setlength{\marginparwidth}{2cm}
+\usepackage{fancyhdr}
+\usepackage{verbatim}
+\usepackage{textcomp}
+\usepackage{gensymb}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+\usetikzlibrary{shapes.arrows, positioning, patterns, angles, quotes, calc, babel}
+\usepackage{svg}
+\usepackage{icomma}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[font=small, labelfont=bf]{caption}
+
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+
+\lstdefinestyle{scilab}{
+    language=Matlab,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{orange},
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{white},
+    frame=single,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+
+\geometry{
+    top=0.9in,
+    bottom=1.in,
+    left=1.1in,
+    right=1in,
+}
+
+% Captura de tela da calculadora de enlaces
+\newcommand{\print}[3]{%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Fotos/software/#1}
+    \caption{#2}
+    \label{#3}
+\end{figure}}
+
+% Captura do STK: se o arquivo ainda não existir, aparece um quadro indicando onde inserir
+\newcommand{\figstk}[3]{%
+\begin{figure}[H]
+    \centering
+    \IfFileExists{Fotos/stk/#1}{\includegraphics[width=\textwidth]{Fotos/stk/#1}}%
+    {\fbox{\parbox[c][4.2cm][c]{0.92\textwidth}{\centering\color{red}\small
+        Inserir aqui a captura do STK, salva como \texttt{Latex/Fotos/stk/\detokenize{#1}}}}}
+    \caption{#2}
+    \label{#3}
+\end{figure}}
+
+% Link de acesso ao código da calculadora de enlaces.
+% Troque o texto em vermelho pelo link, por exemplo: \newcommand{\linkcodigo}{\url{https://github.com/usuario/repositorio}}
+\newcommand{\linkcodigo}{\textcolor{red}{[inserir link de acesso ao código]}}
+
+% Célula a preencher com o resultado do STK
+\newcommand{\stk}{\textcolor{red}{[STK]}}
+
+\begin{document}
+
+\begin{titlepage}
+	\begin{center}
+		\begin{figure}[htb!]
+			\begin{center}
+				\includegraphics[width=3.9cm]{Fotos/Logo_UnB.png}
+			\end{center}
+		\end{figure}
+        \Large{\textbf{Universidade de Brasília}}\\
+        \Large{FCTE}\\
+        \Large{Telecomunicações Espaciais (FGA0300)}\\
+
+        \vspace{100pt}
+
+        \LARGE{\textbf{Trabalho Final}}\\
+        \Large{Projeto de enlace de comunicação para CubeSat em órbita LEO}\\
+
+        \vspace{120pt}
+
+        \vspace{20pt}
+        \hfill  Heitor Braz de Araujo Gama  \hspace{20pt} Mat: 231011444  \\
+        \hfill  Júlia Pasquewitti Teixeira \hspace{20pt} Mat: 231011598  \\
+
+        \vspace{25pt}
+        \hfill \underline{Professor:}\\
+        \hfill Sébastien Rondineau\\
+
+        \vfill
+        \begin{center}
+        Brasília
+
+        2026
+
+        \thispagestyle{empty}
+    \end{center}
+	\end{center}
+\end{titlepage}
+
+\newpage
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Universidade de Brasília \\ Faculdade de Ciências e Tecnologias em Engenharia}
+\fancyhead[R]{\includegraphics[width=1.5cm]{Fotos/Logo_UnB.png}}
+\fancyfoot[C]{\thepage}
+
+\begin{center}
+    \textbf{Telecomunicações Espaciais (FGA0300)} \\[0.1cm]
+    \textbf{Projeto de enlace de comunicação para CubeSat em órbita LEO} \\[0.2cm]
+\end{center}
+
+\tableofcontents
+
+\newpage
+
+% =====================================================================
+\section{Introdução}
+% =====================================================================
+
+Um CubeSat é um satélite montado em unidades de $10\times10\times10$ cm (1U), com massa da ordem de 1,33 kg por unidade \cite{cds}. O formato nasceu para projetos universitários e hoje leva cargas úteis de observação da Terra, coleta de dados ambientais e testes de tecnologia. Quase todos operam em órbita baixa (LEO, de 400 a 700 km), onde o custo de lançamento é menor e a distância até o solo é curta. A contrapartida é que o satélite só fica visível a uma estação terrena por poucos minutos a cada passagem, e o sistema de comunicação precisa transferir os dados nesse intervalo com a pouca potência que um CubeSat consegue gerar.
+
+O dimensionamento desse sistema é feito pelo balanço de potência do enlace (\textit{link budget}). Nele se somam, em decibéis, todos os ganhos e perdas entre o transmissor e o receptor: a potência do amplificador, os ganhos das antenas, a perda em espaço livre, a atenuação da atmosfera, as perdas de apontamento e de polarização e o ruído do receptor. O resultado é a razão entre energia de bit e densidade de ruído ($E_b/N_0$) disponível no demodulador. O enlace fecha quando esse valor supera o exigido pela modulação e pela codificação com uma folga, a margem do enlace.
+
+Este trabalho apresenta o projeto completo do enlace entre um CubeSat 3U em órbita LEO e uma estação terrena instalada na Faculdade de Ciências e Tecnologias em Engenharia (FCTE) da Universidade de Brasília, no Gama (DF). O projeto foi amarrado a uma condição operacional concreta: a comunicação precisa estar disponível às 10h00 (horário de Brasília) do dia 25 de dezembro de 2026. Para isso, a órbita foi escolhida de modo que o satélite passe pelo zênite da estação nesse instante. Os parâmetros do enlace foram calculados com uma calculadora de enlaces em Python desenvolvida pelos autores especialmente para este trabalho, cujo código está disponível em \linkcodigo. As capturas de tela do programa estão ao longo do texto. O cenário foi então reproduzido no STK (\textit{Systems Tool Kit}) para conferir a geometria da passagem e o balanço do enlace.
+
+% =====================================================================
+\section{Objetivos}
+% =====================================================================
+
+O objetivo geral é projetar e verificar o enlace de comunicação de um CubeSat em LEO com uma estação terrena na FCTE/UnB, garantindo a comunicação às 10h00 de 25/12/2026. Os objetivos específicos são:
+
+\begin{enumerate}
+    \item definir uma órbita heliossíncrona que coloque o CubeSat no zênite da FCTE às 10h00 (13h00 UTC) de 25/12/2026 e determinar a janela de visibilidade dessa passagem;
+    \item escolher as faixas de frequência, a modulação, a codificação e os equipamentos de bordo e de solo;
+    \item desenvolver uma calculadora de enlaces e calcular com ela a geometria, as perdas de propagação, a temperatura de ruído do sistema, o $G/T$, a relação $C/N_0$, o $E_b/N_0$ e a margem dos enlaces de descida (\textit{downlink}) e de subida (\textit{uplink});
+    \item verificar o limite regulatório de densidade de fluxo de potência (PFD) na superfície da Terra;
+    \item avaliar o desempenho ao longo de toda a passagem e estimar o volume de dados transferido;
+    \item simular o cenário e o \textit{link budget} no STK e comparar com os valores calculados.
+\end{enumerate}
+
+% =====================================================================
+\section{Fundamentação teórica}
+% =====================================================================
+
+As equações desta seção seguem as apostilas da disciplina \cite{apostilaM1,apostilaM3,apostilaM4} e são as mesmas que os autores implementaram na calculadora de enlaces. Onde a apostila numera a equação, o número aparece entre colchetes nas capturas do programa (por exemplo, \textit{Eq. (16)}).
+
+\subsection{Órbita baixa e órbita heliossíncrona}
+
+Para uma órbita circular de altitude $h$ e semieixo maior $a = R_E + h$, a velocidade e o período orbital são
+\begin{equation}
+    v = \sqrt{\frac{\mu}{R_E + h}}, \qquad T_{orb} = 2\pi\sqrt{\frac{a^3}{\mu}},
+    \label{eq:orbita}
+\end{equation}
+com $\mu = 3{,}986\times10^{5}$ km$^3$/s$^2$ e $R_E = 6378$ km. A 550 km de altitude, o satélite completa uma volta em cerca de 95,6 min.
+
+O achatamento da Terra (termo $J_2$ do geopotencial) faz o plano da órbita girar em torno do eixo polar. A taxa de precessão do nodo ascendente é \cite{vallado}
+\begin{equation}
+    \dot{\Omega} = -\frac{3}{2}\, n\, J_2 \left(\frac{R_E}{a}\right)^2 \cos i ,
+    \label{eq:j2}
+\end{equation}
+em que $n = \sqrt{\mu/a^3}$ é o movimento médio e $J_2 = 1{,}0826\times10^{-3}$. Escolhendo a inclinação $i$ de modo que $\dot{\Omega}$ seja igual ao movimento aparente médio do Sol (360° por ano, ou 0,9856° por dia), o plano da órbita mantém um ângulo fixo em relação à direção do Sol. Essa é a órbita heliossíncrona (SSO). O satélite cruza o equador sempre na mesma hora solar local, de modo que uma estação em latitude fixa vê passagens diurnas em horários quase iguais todos os dias. Para $h = 550$ km, a Equação~\eqref{eq:j2} dá $i \approx 97{,}6°$.
+
+\subsection{Geometria do enlace}
+
+A Figura~\ref{fig:geometria} mostra a geometria entre a estação $E$, o satélite $S$ e o centro da Terra $O$. Dada a elevação $\varepsilon$ do satélite acima do horizonte local, a distância inclinada (\textit{slant range}) e o ângulo geocêntrico $\gamma$ entre a estação e o ponto subsatélite valem
+\begin{align}
+    d &= \sqrt{(R_E + h)^2 - (R_E\cos\varepsilon)^2} - R_E\sin\varepsilon, \label{eq:slant}\\
+    \gamma &= \arccos\left(\frac{R_E}{R_E + h}\cos\varepsilon\right) - \varepsilon. \label{eq:gamma}
+\end{align}
+A estação só se comunica acima de uma elevação mínima $\varepsilon_{min}$, abaixo da qual o caminho atravessa muita atmosfera, a antena capta ruído do solo e obstáculos bloqueiam a visada. Com $\varepsilon_{min}$ na Equação~\eqref{eq:gamma} obtém-se o raio $\gamma_{max}$ da região de visibilidade. Numa passagem pelo zênite, e desprezando a rotação da Terra, a duração da janela é
+\begin{equation}
+    t_{pass} \approx \frac{2\gamma_{max}}{360°}\,T_{orb}.
+    \label{eq:tpass}
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.95]
+        \def\R{2.6}
+        \def\Rs{4.4}
+        \def\g{34}
+        \coordinate (O) at (0,0);
+        \coordinate (E) at (90:\R);
+        \coordinate (S) at ({90-\g}:\Rs);
+        \coordinate (P) at ({90-\g}:\R);
+        \draw[fill=blue!6] (O) circle (\R);
+        \draw[dashed, gray] (20:\Rs) arc (20:115:\Rs) node[above left, black] {\small órbita};
+        \draw (O) -- (E) node[midway, left] {$R_E$};
+        \draw (O) -- (S);
+        \draw[thick, blue!60!black] (E) -- (S) node[midway, above left] {$d$};
+        \draw[gray] (-2.4,\R) -- (3.4,\R) node[right, black] {\small horizonte local};
+        \fill (O) circle (1.5pt) node[below] {$O$};
+        \fill (E) circle (2pt) node[above left] {$E$ (FCTE)};
+        \fill (S) circle (2.5pt) node[right] {$S$ (CubeSat)};
+        \fill (P) circle (1.5pt);
+        \node[below right] at (P) {\small ponto subsatélite};
+        \pic[draw, angle radius=0.8cm, "$\gamma$", angle eccentricity=1.35] {angle = S--O--E};
+        \coordinate (H) at (2,\R);
+        \pic[draw, angle radius=1.4cm, "$\varepsilon$", angle eccentricity=1.2] {angle = H--E--S};
+        \path (P) -- (S) node[pos=0.25, right] {$h$};
+    \end{tikzpicture}
+    \caption{Geometria estação, satélite e centro da Terra. A elevação $\varepsilon$ é medida a partir do horizonte local da estação; $\gamma$ é o ângulo geocêntrico.}
+    \label{fig:geometria}
+\end{figure}
+
+O movimento relativo entre satélite e estação desloca a frequência recebida (efeito Doppler):
+\begin{equation}
+    f_d = -\frac{\dot{d}}{c}\,f, \qquad \dot{d}_{max} \approx v\,\frac{R_E}{R_E + h},
+    \label{eq:doppler}
+\end{equation}
+em que $\dot d$ é a taxa de variação da distância. O desvio é máximo perto do horizonte, passa por zero na culminação e troca de sinal. Na banda S, uma passagem LEO produz desvios de algumas dezenas de quilohertz, que o receptor precisa acompanhar.
+
+\subsection{Antenas, polarização e apontamento}
+
+O ganho de uma antena refletora parabólica de diâmetro $D_a$ e eficiência de abertura $\eta$, sua largura de feixe a $-3$ dB e sua abertura efetiva são
+\begin{equation}
+    G = \eta\left(\frac{\pi D_a}{\lambda}\right)^2, \qquad
+    \theta_{3dB} \approx 70\,\frac{\lambda}{D_a}\ [°], \qquad
+    A_e = \frac{G\lambda^2}{4\pi}.
+    \label{eq:antena}
+\end{equation}
+Um erro de apontamento $\Delta\theta$ reduz o ganho em
+\begin{equation}
+    L_{ap} \approx 12\left(\frac{\Delta\theta}{\theta_{3dB}}\right)^2\ \text{dB}.
+    \label{eq:apont}
+\end{equation}
+
+Quando as polarizações do transmissor e do receptor não coincidem, parte da potência se perde. Entre duas antenas lineares desalinhadas de $\psi$, $L_{pol} = -20\log_{10}|\cos\psi|$; entre uma linear e uma circular, a perda é de 3 dB. Ao atravessar a ionosfera, uma onda linearmente polarizada gira de um ângulo (rotação de Faraday)
+\begin{equation}
+    \theta_F \approx \frac{2{,}36\times10^{4}\,B_{av}\,TEC}{f^2}\ \text{rad},
+    \label{eq:faraday}
+\end{equation}
+em que $B_{av}$ é o campo geomagnético médio ao longo do caminho e $TEC$ o conteúdo total de elétrons (el/m$^2$). Como o $TEC$ varia com a hora e a atividade solar, o ângulo não é previsível. Por isso enlaces com satélites em LEO usam polarização circular nas duas pontas, que é imune a essa rotação.
+
+\subsection{Espaço livre, EIRP e densidade de fluxo de potência}
+
+A potência irradiada isotrópica equivalente (EIRP) e a potência recebida pela equação de Friis são
+\begin{equation}
+    EIRP = P_t - L_{alim} + G_t, \qquad P_r = EIRP + G_r - L_{fs},
+    \label{eq:friis}
+\end{equation}
+com todas as grandezas em dB. A perda em espaço livre é
+\begin{equation}
+    L_{fs} = \left(\frac{4\pi d}{\lambda}\right)^2 \;\Rightarrow\; L_{fs} = 92{,}45 + 20\log_{10} f_{[\text{GHz}]} + 20\log_{10} d_{[\text{km}]}\ \text{dB}.
+    \label{eq:fspl}
+\end{equation}
+A densidade de fluxo de potência na superfície da Terra é $PFD = EIRP - 10\log_{10}(4\pi d^2)$ em dBW/m$^2$. O Artigo 21 do Regulamento de Radiocomunicações da UIT \cite{rr} limita a PFD produzida por satélites em faixas compartilhadas com serviços terrestres. Na faixa de 2200 a 2300 MHz o limite, referido a 4 kHz de banda, depende da elevação de chegada $\delta$:
+\begin{equation}
+    PFD_{lim} = \begin{cases}
+        -154 & 0° \le \delta \le 5°\\
+        -154 + 0{,}5(\delta - 5) & 5° < \delta \le 25°\\
+        -144 & 25° < \delta \le 90°
+    \end{cases}\quad \text{dBW/m}^2 \text{ em 4 kHz}.
+    \label{eq:pfdlim}
+\end{equation}
+
+\subsection{Atenuação atmosférica}
+
+\paragraph{Gases.} O oxigênio e o vapor d'água absorvem energia. A atenuação zenital é obtida das atenuações específicas $\gamma_o$ e $\gamma_w$ (dB/km) multiplicadas por alturas equivalentes, e para outras elevações aplica-se a lei da cossecante \cite{p676}:
+\begin{equation}
+    A_z = \gamma_o h_o + \gamma_w h_w, \qquad A_{gases}(\varepsilon) = \frac{A_z}{\sin\varepsilon}.
+    \label{eq:gases}
+\end{equation}
+
+\paragraph{Chuva.} A atenuação específica da chuva segue uma lei de potência com a taxa de precipitação $R$ (mm/h), com coeficientes $k$ e $\alpha$ da Recomendação ITU-R P.838-3 \cite{p838}, que dependem da frequência, da elevação e da polarização:
+\begin{equation}
+    \gamma_R = k\,R^{\alpha}\ \text{dB/km}.
+    \label{eq:p838}
+\end{equation}
+A Recomendação ITU-R P.618 \cite{p618} transforma $\gamma_R$ em atenuação no enlace em dez passos. Calcula-se a altura da chuva $h_R$ (P.839 \cite{p839}), o comprimento do caminho inclinado abaixo dela $L_S = (h_R - h_s)/\sin\varepsilon$ e sua projeção horizontal $L_G$. Esse comprimento é corrigido por fatores de redução horizontal $r_{0,01}$ e de ajuste vertical $\nu_{0,01}$, que levam em conta que uma célula de chuva intensa não ocupa todo o percurso. O comprimento efetivo $L_E$ dá a atenuação excedida em 0,01\% do ano, $A_{0,01} = \gamma_R L_E$, e outras porcentagens $p$ são obtidas por
+\begin{equation}
+    A_p = A_{0,01}\left(\frac{p}{0{,}01}\right)^{-[0{,}655 + 0{,}033\ln p - 0{,}045\ln A_{0,01} - \beta(1-p)\sin\varepsilon]}.
+    \label{eq:p618}
+\end{equation}
+A porcentagem $p$ é a fração do ano em que a atenuação é ultrapassada; $100 - p$ é a disponibilidade do enlace.
+
+\paragraph{Combinação.} Gases ($A_G$), chuva ($A_R$), nuvens ($A_C$) e cintilação troposférica ($A_S$) se combinam conforme a P.618:
+\begin{equation}
+    A_T = A_G + \sqrt{(A_R + A_C)^2 + A_S^2}.
+    \label{eq:at}
+\end{equation}
+
+\subsection{Ruído e figura de mérito}
+
+A potência de ruído térmico numa banda $B$ é $N = kT_{sys}B$, com $k = 1{,}380649\times10^{-23}$ J/K ($-228{,}6$ dBW/K/Hz). A temperatura equivalente de um amplificador com fator de ruído $F$ e a de um elemento passivo com perda $L$ à temperatura física $T_f$ são
+\begin{equation}
+    T_e = (F - 1)\,T_0, \qquad T_e = (L - 1)\,T_f,
+    \label{eq:te}
+\end{equation}
+com $T_0 = 290$ K. Numa cadeia de estágios, vale a fórmula de Friis do ruído, $T_e = T_1 + T_2/G_1 + T_3/(G_1G_2) + \dots$, e por isso o primeiro amplificador (LNA) domina o ruído da cadeia. Para uma estação com guia de perda $L$ antes do LNA, a temperatura de sistema referida à antena é
+\begin{equation}
+    T_{sys} = T_A + (L-1)T_f + L\left(T_{LNA} + \frac{T_{pos}}{G_{LNA}}\right).
+    \label{eq:tsys}
+\end{equation}
+A temperatura de antena $T_A$ soma a captação do solo pelos lóbulos laterais e a temperatura de brilho do céu. Esta cresce com a atenuação $A$ do meio, porque um meio que absorve também emite:
+\begin{equation}
+    T_{\text{céu}} = T_{mr}\left(1 - 10^{-A/10}\right) + 2{,}7\cdot10^{-A/10},
+    \label{eq:tceu}
+\end{equation}
+com $T_{mr} \approx 275$ K. A qualidade do receptor é resumida pela figura de mérito $G/T = G_r - 10\log_{10}T_{sys}$ (dB/K).
+
+\subsection{Desempenho do enlace}
+
+Juntando os termos anteriores, a relação portadora/densidade de ruído, o $E_b/N_0$ e a margem são
+\begin{align}
+    \frac{C}{N_0} &= EIRP - L_{total} + \frac{G}{T} - k_{dB}\quad \text{[dBHz]}, \label{eq:cn0}\\
+    \frac{E_b}{N_0} &= \frac{C}{N_0} - 10\log_{10}R_b - L_{impl}, \label{eq:ebn0}\\
+    M &= \frac{E_b}{N_0} - \left.\frac{E_b}{N_0}\right|_{req}, \label{eq:margem}
+\end{align}
+em que $L_{total}$ reúne espaço livre, atmosfera, apontamento, polarização e outras perdas, $R_b$ é a taxa de bits útil e $L_{impl}$ a perda de implementação do modem. O valor requerido $(E_b/N_0)_{req}$ depende da modulação, do código corretor e da taxa de erro de bit (BER) desejada. Com QPSK e código convolucional de taxa 1/2 e comprimento de restrição 7, decodificado por Viterbi com decisão suave (padrão CCSDS \cite{ccsds131}), obtém-se BER de $10^{-5}$ com $E_b/N_0 \approx 4{,}4$ dB, contra 9,6 dB sem codificação. A banda ocupada pelo sinal é $B = R_s(1 + \alpha_{ro})$, com $R_s$ a taxa de símbolos e $\alpha_{ro}$ o fator de \textit{roll-off} do filtro.
+
+% =====================================================================
+\section{Metodologia e ferramenta de cálculo}
+% =====================================================================
+
+O trabalho foi dividido em quatro etapas:
+
+\begin{enumerate}
+    \item \textbf{Projeto da órbita.} Os elementos keplerianos da SSO foram escolhidos para que o satélite esteja no zênite da FCTE às 13:00:00 UTC de 25/12/2026. A órbita foi propagada com modelo de dois corpos mais a precessão secular de $J_2$, e o tempo sideral de Greenwich foi usado para passar do referencial inercial ao terrestre. Com isso foram obtidas as janelas de visibilidade e, a cada segundo da passagem principal, a elevação, o azimute, a distância e a taxa de variação da distância.
+    \item \textbf{Cálculos com a calculadora de enlaces.} Para este trabalho, os autores desenvolveram em Python uma calculadora de enlaces com interface gráfica. O módulo \texttt{linkbudget.py} implementa as equações da Seção 3, o \texttt{calculos.py} monta cada cálculo com sua memória de cálculo, e a interface \texttt{app\_enlace.py} reúne 20 calculadoras. Foram usadas a de geometria (4), a de antena parabólica (2), a de polarização e ionosfera (3), a de chuva pela P.618 (8), a de cadeia de recepção (12), a de espaço livre e PFD (5) e a de \textit{link budget} completo (20). Cada uma mostra os resultados principais, a memória de cálculo com as equações e os valores substituídos, e gráficos. As capturas de tela das Seções~\ref{sec:calculos} e \ref{sec:lb} foram feitas com o programa aberto, depois de preencher os formulários e clicar em \textit{Calcular}. A memória de cálculo completa da sessão foi exportada em PDF pelo próprio programa. O código da calculadora pode ser acessado em \linkcodigo.
+    \item \textbf{Desempenho ao longo da passagem.} As funções do módulo \texttt{linkbudget.py}, o mesmo núcleo usado pela interface, foram aplicadas à série temporal da passagem das 10h para obter a margem segundo a segundo.
+    \item \textbf{Simulação no STK.} O cenário foi montado no STK com a mesma órbita, a mesma estação e os mesmos equipamentos, e os relatórios de acesso e de \textit{link budget} foram comparados com os valores calculados (Seção~\ref{sec:stk}).
+\end{enumerate}
+
+% =====================================================================
+\section{Requisitos e premissas do projeto}
+% =====================================================================
+
+\subsection{Missão e condição operacional}
+
+A missão considerada é um CubeSat 3U de observação da Terra que grava imagens ao longo do dia e as descarrega na estação da FCTE. Os requisitos adotados estão na Tabela~\ref{tab:requisitos}.
+
+\begin{table}[H]
+    \centering
+    \caption{Requisitos do sistema de comunicação.}
+    \label{tab:requisitos}
+    \begin{tabular}{p{0.38\textwidth} p{0.52\textwidth}}
+        \toprule
+        Requisito & Valor adotado \\
+        \midrule
+        Instante de comunicação garantida & 25/12/2026, 10h00 BRT (13h00 UTC) \\
+        Estação terrena & FCTE/UnB, Gama (DF) \\
+        Elevação mínima de operação & 10° \\
+        Taxa de dados do \textit{downlink} & 2 Mbit/s \\
+        Taxa de telecomando (\textit{uplink}) & 64 kbit/s \\
+        BER máxima & $10^{-5}$ (antes da camada de enquadramento) \\
+        Margem mínima & 3 dB no pior caso ($\varepsilon = 10°$) \\
+        Disponibilidade em relação à chuva & 99,9\% do ano ($p = 0{,}1\%$) \\
+        Volume mínimo por passagem & 100 MB \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+O Brasil não adota horário de verão desde 2019, então em dezembro de 2026 o horário de Brasília (BRT) é UTC$-3$. As 10h00 locais correspondem às 13h00 UTC. O STK trabalha em UTC (UTCG) e todas as datas inseridas no programa seguem essa escala.
+
+\subsection{Equipamentos: valores de projeto}
+
+Os equipamentos da estação e do satélite descritos a seguir são uma proposta de projeto e não o inventário atual da FCTE. Os parâmetros (diâmetro e eficiência da antena, fator de ruído e ganho do LNA, potências dos amplificadores, ganhos das antenas do CubeSat e perdas) foram escolhidos dentro das faixas típicas de equipamentos comerciais de banda S para estações universitárias e CubeSats. O diâmetro da antena da estação foi dimensionado para que o \textit{downlink} feche com cerca de 3 dB de margem a 10° de elevação. Se o enlace for implantado com equipamentos reais, basta substituir esses valores pelos dos \textit{datasheets} e refazer os cálculos na calculadora.
+
+\subsection{Estação terrena na FCTE}
+
+A estação proposta fica no campus da FCTE/UnB, Área Especial de Indústria Projeção A, Setor Leste, Gama (DF). As coordenadas adotadas, aproximadas, são latitude $-15{,}9893°$, longitude $-48{,}0443°$ e altitude de 1100 m. O projeto prevê uma antena parabólica de 1,2 m com alimentador helicoidal de polarização circular à direita (RHCP), montada num rotor azimute e elevação. O LNA fica junto ao alimentador, ligado a ele por um cabo curto de 0,2 dB de perda, e o receptor é um rádio definido por software (SDR). Para o \textit{uplink}, a mesma antena recebe um diplexador e um amplificador de estado sólido (SSPA) de 5 W.
+
+Os dados de chuva são os de Brasília usados na apostila: taxa excedida em 0,01\% do ano $R_{0,01} = 65$ mm/h e altura de chuva $h_R = 4{,}60$ km. Dezembro é o mês mais chuvoso no Distrito Federal, por isso a densidade de vapor d'água foi elevada para $\rho = 12$ g/m$^3$, acima do valor de referência de 7,5 g/m$^3$.
+
+\subsection{Escolha da faixa de frequências}
+
+O \textit{downlink} usa 2,25 GHz, dentro da faixa de 2200 a 2290 MHz atribuída aos serviços de pesquisa espacial, operação espacial e exploração da Terra por satélite no sentido espaço-Terra. O \textit{uplink} usa 2,075 GHz, na faixa de 2025 a 2110 MHz destinada aos mesmos serviços no sentido Terra-espaço. A banda S foi preferida à UHF porque a faixa de 2 MHz exigida pelo sinal de 2 Mbit/s não cabe nas canalizações de radioamador em 435 MHz. Também foi preferida à banda X porque a chuva quase não atenua nessa frequência e porque transceptores e antenas \textit{patch} de banda S para CubeSat são comuns. Um enlace real nessas faixas exige coordenação junto à Anatel e à UIT.
+
+\subsection{Segmento espacial}
+
+O CubeSat do projeto leva um transceptor de banda S com 1 W de saída de RF. Entre o amplificador e a antena há 1,0 dB de perdas (cabo, conectores e filtro). A antena de transmissão é uma \textit{patch} RHCP de 6 dBi na face voltada para a Terra. O controle de atitude (ADCS) aponta essa face para a estação durante a passagem. O erro de apontamento do ADCS e as perdas restantes foram reunidos num item de 1,0 dB (``outras perdas''). O telecomando é recebido por uma antena de baixo ganho (0 dBi) para que o satélite possa ser comandado mesmo fora de apontamento, como num modo de segurança. A temperatura de sistema do receptor de bordo foi tomada como 600 K, porque a antena enxerga a Terra a cerca de 290 K e o receptor tem fator de ruído próximo de 2 dB.
+
+\subsection{Modulação e codificação}
+
+O \textit{downlink} usa QPSK com código convolucional $r = 1/2$, $K = 7$, decodificação de Viterbi com decisão suave, e \textit{roll-off} 0,35. Com $R_b = 2$ Mbit/s e 1 bit de informação por símbolo, $R_s = 2$ Msímbolo/s e $B = 2 \times 1{,}35 = 2{,}7$ MHz. O valor requerido é $(E_b/N_0)_{req} = 4{,}4$ dB para BER $= 10^{-5}$, e a perda de implementação do modem foi tomada como 1 dB. O \textit{uplink} usa BPSK com o mesmo código, a 64 kbit/s.
+
+% =====================================================================
+\section{Projeto da órbita e passagem das 10h}
+\label{sec:orbita}
+% =====================================================================
+
+A órbita escolhida é circular, heliossíncrona, com 550 km de altitude. Para ficar no zênite da estação às 13:00:00 UTC, o ponto subsatélite nesse instante precisa coincidir com a FCTE. Em órbita circular, a latitude do satélite e o argumento de latitude $u$ se relacionam por $\sin\varphi = \sin i\,\sin u$. Com $\varphi = -15{,}99°$ e passagem descendente (de norte para sul), $u = 196{,}04°$. A ascensão reta do nodo ascendente (RAAN) foi então ajustada para que a longitude do satélite coincida com a da estação, usando o tempo sideral de Greenwich de 25/12/2026 às 13:00 UTC. A Tabela~\ref{tab:elementos} reúne os elementos resultantes, no referencial verdadeiro da data (TOD) e no ICRF/J2000. Os dois conjuntos descrevem a mesma órbita e diferem pela precessão do equador entre 2000 e 2026.
+
+\begin{table}[H]
+    \centering
+    \caption{Elementos orbitais do CubeSat na época 25 Dez 2026 13:00:00,000 UTCG.}
+    \label{tab:elementos}
+    \begin{tabular}{lcc}
+        \toprule
+        Elemento & True of Date (TOD) & ICRF / J2000 \\
+        \midrule
+        Semieixo maior $a$ & 6928,137 km & 6928,137 km \\
+        Excentricidade $e$ & 0 & 0 \\
+        Inclinação $i$ & 97,593° & 97,727° \\
+        Argumento do perigeu $\omega$ & 0° & 0° \\
+        RAAN $\Omega$ & 63,188° & 62,833° \\
+        Anomalia verdadeira $\nu$ ($=u$) & 196,040° & 195,971° \\
+        \midrule
+        Período orbital & \multicolumn{2}{c}{95,65 min} \\
+        Hora local do nodo descendente & \multicolumn{2}{c}{$\approx$ 09h56 (nodo ascendente $\approx$ 21h56)} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A hora local do nodo descendente, perto das 10h, faz sentido para a missão. A passagem sobre a FCTE às 10h ocorre com iluminação adequada para imagens, e a órbita heliossíncrona repete passagens diurnas próximas desse horário nos demais dias.
+
+A propagação ao longo de 25/12/2026 (UTC) encontrou as passagens da Tabela~\ref{tab:passagens}. A passagem das 13h UTC é a única diurna com elevação útil, e culmina a 90° exatamente às 10:00:00 BRT.
+
+\begin{table}[H]
+    \centering
+    \caption{Passagens do CubeSat sobre a FCTE em 25/12/2026 (horários em UTC e, entre parênteses, em BRT).}
+    \label{tab:passagens}
+    \begin{tabular}{cccc}
+        \toprule
+        AOS ($\varepsilon > 0°$) & LOS & Elevação máxima & Útil ($\varepsilon \ge 10°$)? \\
+        \midrule
+        00:47:33 (21:47 do dia 24) & 00:59:19 & 36,7° & sim, 7,3 min \\
+        02:23:37 (23:23 do dia 24) & 02:32:02 & 7,5° & não \\
+        11:24:15 (08:24) & 11:27:29 & 0,8° & não \\
+        \textbf{12:53:59 (09:53:59)} & \textbf{13:06:04 (10:06:04)} & \textbf{90,0° às 10:00:00} & \textbf{sim, 7,9 min} \\
+        14:34:01 (11:34) & 14:35:45 & 0,2° & não \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Na passagem principal, o satélite nasce ao norte (azimute 11,7°) às 09:53:59, entra na elevação de 10° às 09:56:05, passa pelo zênite às 10:00:00, desce abaixo de 10° às 10:03:57 e se põe ao sul (azimute 190,9°) às 10:06:04. A janela útil dura 473 s, ou 7,9 min. A Figura~\ref{fig:passagem} mostra a elevação, a distância, o desvio Doppler em 2,25 GHz e o azimute ao longo da passagem. A faixa cinza marca o intervalo com $\varepsilon \ge 10°$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Fotos/passagem_geometria.png}
+    \caption{Geometria da passagem de 25/12/2026 sobre a FCTE. Faixa cinza: elevação acima de 10°. O salto de 180° no azimute às 10h00 acontece porque a passagem é exatamente zenital.}
+    \label{fig:passagem}
+\end{figure}
+
+% =====================================================================
+\section{Cálculo dos parâmetros com a calculadora de enlaces}
+\label{sec:calculos}
+% =====================================================================
+
+\subsection{Geometria, período e Doppler}
+
+A calculadora de geometria, no modo ``Órbita ($h$, $\varepsilon$)'', recebeu $h = 550$ km, $\varepsilon = \varepsilon_{min} = 10°$ e $f = 2{,}25$ GHz. O resultado está na Figura~\ref{fig:sw_geo}. A distância a 10° de elevação é de 1815,6 km, contra 550 km no zênite. Essa diferença de distância muda a perda em espaço livre em 10,37 dB e é o principal motivo de a margem variar ao longo da passagem. O raio de visibilidade é $\gamma_{max} = 14{,}96°$, o que dá uma passagem zenital de no máximo 7,95 min pela Equação~\eqref{eq:tpass}. A propagação da Seção~\ref{sec:orbita}, que inclui a rotação da Terra, deu 7,9 min, o que confirma o valor. O desvio Doppler máximo é de $\pm 52{,}4$ kHz.
+
+\print{01_geo_resultados.png}{Calculadora 4 (geometria): distância inclinada, ângulo geocêntrico, período, duração máxima da passagem e Doppler para $h = 550$ km e $\varepsilon = 10°$.}{fig:sw_geo}
+
+\print{02_geo_grafico.png}{Calculadora 4, aba Gráficos: distância inclinada em função da elevação para $h = 550$ km.}{fig:sw_geo_graf}
+
+\subsection{Antena da estação}
+
+A Figura~\ref{fig:sw_ant} mostra a calculadora de antena parabólica com $D_a = 1{,}2$ m, $\eta = 0{,}55$, recepção em 2,25 GHz e transmissão em 2,075 GHz. O ganho é de 26,44 dBi na recepção e 25,73 dBi na transmissão. A largura de feixe de 7,77° é larga o bastante para que um erro de rastreio de 0,5° custe apenas 0,05 dB. O feixe largo também ajuda na passagem zenital, como se discute na Seção~\ref{sec:discussao}. O campo distante começa a 21,6 m da antena.
+
+\print{03_antena_resultados.png}{Calculadora 2 (antena parabólica): ganho, largura de feixe, abertura efetiva e perda de apontamento da antena de 1,2 m da FCTE.}{fig:sw_ant}
+
+\subsection{Polarização e ionosfera}
+
+Com $TEC = 10^{18}$ el/m$^2$, valor típico de dia em baixa latitude, a rotação de Faraday em 2,25 GHz é de 13,4° (Figura~\ref{fig:sw_pol}). Com antenas lineares nas duas pontas, isso causaria uma perda variável de até $-20\log_{10}\cos(13{,}4°) = 0{,}24$ dB, e bem mais com $TEC$ maior. Com as duas antenas em RHCP a perda por descasamento ideal é nula. O orçamento manteve 0,3 dB para cobrir a razão axial imperfeita das antenas reais. O atraso ionosférico de 26,6 ns (7,96 m em distância) não afeta a comunicação, mas importaria se o enlace fosse usado para medir distância.
+
+\print{04_pol_resultados.png}{Calculadora 3 (polarização e ionosfera): circular com circular, rotação de Faraday e atraso de grupo em 2,25 GHz.}{fig:sw_pol}
+
+\subsection{Atenuação por chuva}
+
+A calculadora 8 aplicou os dez passos da P.618 para 2,25 GHz, $\varepsilon = 10°$, latitude $-15{,}99°$, $h_s = 1{,}10$ km, $h_R = 4{,}60$ km, $R_{0,01} = 65$ mm/h e polarização circular ($\tau = 45°$). As Figuras~\ref{fig:sw_chuva} e \ref{fig:sw_chuva_mem} mostram os resultados e a memória de cálculo. Mesmo no pior caso de elevação, o caminho na chuva de 20,2 km atenua só 0,14 dB em 0,01\% do ano e 0,05 dB em 0,1\%. A atenuação específica em 2,25 GHz é de apenas 0,009 dB/km, e por isso a chuva não pesa no projeto em banda S.
+
+\print{05_chuva_resultados.png}{Calculadora 8 (chuva, P.618): resultados para o pior caso de elevação (10°).}{fig:sw_chuva}
+
+\print{06_chuva_memoria.png}{Calculadora 8, memória de cálculo: passos 9 e 10 da P.618, com a atenuação excedida em 0,01\%, 0,1\% e 1\% do ano.}{fig:sw_chuva_mem}
+
+\subsection{Cadeia de recepção, $T_{sys}$ e $G/T$}
+
+A cadeia da estação foi descrita na calculadora 12 como: cabo antena-LNA (0,2 dB a 290 K), LNA de banda S (fator de ruído 0,7 dB, ganho 30 dB) e SDR (fator de ruído 8 dB). A temperatura de antena foi calculada com 0,3 dB de atenuação de céu limpo e 30 K de captação do solo. A Figura~\ref{fig:sw_cad} dá $T_A = 50{,}9$ K, $T_e = 68{,}4$ K para a cadeia, $T_{sys} = 119{,}3$ K e $G/T = 5{,}67$ dB/K. O gráfico de contribuições (Figura~\ref{fig:sw_cad_graf}) mostra o efeito da fórmula de Friis: o SDR, com 8 dB de fator de ruído, contribui com menos de 2 K porque fica depois dos 30 dB do LNA.
+
+\print{07_cadeia_resultados.png}{Calculadora 12 (cadeia de recepção): temperatura de antena, temperatura equivalente da cadeia, $T_{sys}$ e $G/T$ da estação da FCTE em céu limpo.}{fig:sw_cad}
+
+\print{08_cadeia_grafico.png}{Calculadora 12, aba Gráficos: contribuição de cada estágio para $T_{sys}$, referida à antena.}{fig:sw_cad_graf}
+
+\subsection{Verificação da densidade de fluxo de potência}
+\label{sec:pfd}
+
+A PFD foi calculada na calculadora 5 com $EIRP = 5$ dBW ($P_t - L_{alim} = -1$ dBW e $G_t = 6$ dBi) e banda de 2,7 MHz, a 10° de elevação ($d = 1806{,}8$ km, já descontada a altitude da estação) e no zênite ($d = 550{,}5$ km). As Figuras~\ref{fig:sw_pfd10} e \ref{fig:sw_pfd90} mostram os resultados, comparados com o limite da Equação~\eqref{eq:pfdlim} na Tabela~\ref{tab:pfd}. O CubeSat respeita o limite nas duas situações. A folga é menor no zênite, onde a distância é mínima mas o limite também é o mais permissivo.
+
+\print{09_pfd_10graus.png}{Calculadora 5 (espaço livre, Friis e PFD) a 10° de elevação.}{fig:sw_pfd10}
+
+\print{10_pfd_90graus.png}{Calculadora 5 (espaço livre, Friis e PFD) no zênite, às 10h00.}{fig:sw_pfd90}
+
+\begin{table}[H]
+    \centering
+    \caption{PFD na superfície da Terra comparada com o limite do Artigo 21 do RR (2200 a 2300 MHz).}
+    \label{tab:pfd}
+    \begin{tabular}{lccc}
+        \toprule
+        Situação & PFD calculada & Limite & Folga \\
+        & [dBW/m$^2$/4 kHz] & [dBW/m$^2$/4 kHz] & [dB] \\
+        \midrule
+        $\varepsilon = 10°$ & $-159{,}42$ & $-151{,}5$ & 7,9 \\
+        $\varepsilon = 90°$ (10h00) & $-149{,}10$ & $-144{,}0$ & 5,1 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Link budget}
+\label{sec:lb}
+% =====================================================================
+
+O balanço completo foi feito na calculadora 20 (\textit{link budget} completo), no modo de geometria ``Órbita ($h$, $\varepsilon$)'' e com critério de desempenho ``$E_b/N_0$ requerido ($R_b$)''. A primeira porcentagem informada ($p = 0{,}1\%$) é a condição de projeto. As outras (1\% e 0,01\%) entram numa varredura de disponibilidade.
+
+\subsection{Downlink no pior caso (\texorpdfstring{$\varepsilon = 10°$}{10 graus})}
+
+As Figuras~\ref{fig:sw_lb10} a \ref{fig:sw_lb10_fim} mostram o formulário preenchido e os resultados principais. As Figuras~\ref{fig:sw_lb10_rx} e \ref{fig:sw_lb10_des} mostram a memória de cálculo do receptor e do desempenho, e a Figura~\ref{fig:sw_lb10_tab} mostra a tabela no formato canônico gerada pelo programa.
+
+\print{11_lb_down10_resultados.png}{Calculadora 20, \textit{downlink} a 10° de elevação: premissas, geometria e transmissor no formulário e resultados principais.}{fig:sw_lb10}
+
+\print{12_lb_down10_form_meio.png}{Calculadora 20, \textit{downlink} a 10°: parte do formulário com atmosfera e perdas adicionais.}{fig:sw_lb10_meio}
+
+\print{13_lb_down10_form_fim.png}{Calculadora 20, \textit{downlink} a 10°: parte do formulário com receptor e desempenho.}{fig:sw_lb10_fim}
+
+\print{14_lb_down10_mem_receptor.png}{Calculadora 20, memória de cálculo do receptor: temperatura do céu durante o evento de chuva, $T_{sys}$ e $G/T$.}{fig:sw_lb10_rx}
+
+\print{15_lb_down10_mem_desempenho.png}{Calculadora 20, memória de cálculo do desempenho: $C/N_0$, $E_b/N_0$, margem e taxa máxima.}{fig:sw_lb10_des}
+
+\print{16_lb_down10_tabela.png}{Calculadora 20: tabela de \textit{link budget} do \textit{downlink} a 10° de elevação no formato canônico.}{fig:sw_lb10_tab}
+
+\print{17_lb_down10_grafico.png}{Calculadora 20, aba Gráficos: o \textit{link budget} do \textit{downlink} a 10° como soma acumulada, da EIRP até o $C/N_0$.}{fig:sw_lb10_graf}
+
+A Tabela~\ref{tab:lb_down} transcreve os valores das capturas. A 10° de elevação o enlace fecha com $C/N_0 = 72{,}13$ dBHz, $E_b/N_0 = 8{,}12$ dB e margem de 3,72 dB, acima dos 3 dB exigidos. Com a mesma margem, o enlace suportaria até 2,36 Mbit/s. Pelo dimensionamento do programa, 0,85 W de RF bastariam para cumprir os 3 dB. O transmissor de 1 W deixa uma folga de 0,7 dB sobre esse valor.
+
+Um efeito pequeno aparece na comparação com céu limpo: a chuva de 0,1\% custa 0,99 dB de $C/N_0$ no total. Desse valor, só 0,3 dB vêm da atenuação. O restante, cerca de 0,7 dB, vem do aumento da temperatura do céu, que passa a 36,6 K e eleva $T_{sys}$ de 119 K para 135 K. Num receptor com $T_{sys}$ baixo, o ruído emitido pela atmosfera pesa mais do que a própria atenuação.
+
+\begin{table}[H]
+    \centering
+    \caption{\textit{Link budget} do \textit{downlink} em 2,25 GHz, $p = 0{,}1\%$, calculado na calculadora de enlaces.}
+    \label{tab:lb_down}
+    \begin{tabular}{lrrl}
+        \toprule
+        Item & $\varepsilon = 10°$ & $\varepsilon = 90°$ (10h00) & Unidade \\
+        \midrule
+        Distância inclinada & 1816 & 550 & km \\
+        Potência do transmissor (1 W) & 0,00 & 0,00 & dBW \\
+        Perdas de alimentação & $-1{,}00$ & $-1{,}00$ & dB \\
+        Ganho da antena do CubeSat & 6,00 & 6,00 & dBi \\
+        \textbf{EIRP} & \textbf{5,00} & \textbf{5,00} & dBW \\
+        \midrule
+        Perda em espaço livre & $-164{,}67$ & $-154{,}30$ & dB \\
+        Gases & $-0{,}24$ & $-0{,}04$ & dB \\
+        Nuvens & $-0{,}10$ & $-0{,}10$ & dB \\
+        Chuva ($p = 0{,}1\%$) & $-0{,}05$ & $0{,}00$ & dB \\
+        Cintilação & $-0{,}30$ & $-0{,}30$ & dB \\
+        Total atmosférico combinado & $-0{,}58$ & $-0{,}36$ & dB \\
+        Apontamento da estação ($\Delta\theta = 0{,}5°$) & $-0{,}05$ & $-0{,}05$ & dB \\
+        Polarização & $-0{,}30$ & $-0{,}30$ & dB \\
+        Outras (ADCS e diversas) & $-1{,}00$ & $-1{,}00$ & dB \\
+        \textbf{Perdas totais} & $\mathbf{-166{,}60}$ & $\mathbf{-156{,}01}$ & dB \\
+        \midrule
+        Ganho da antena da estação & 26,4 & 26,4 & dBi \\
+        $T_{\text{céu}}$ durante o evento & 36,6 & 24,4 & K \\
+        $T_{sys}$ & 135,0 & 122,7 & K \\
+        \textbf{$G/T$} & \textbf{5,13} & \textbf{5,55} & dB/K \\
+        $-k$ & $+228{,}6$ & $+228{,}6$ & dBW/K/Hz \\
+        \midrule
+        \textbf{$C/N_0$} & \textbf{72,13} & \textbf{83,14} & dBHz \\
+        $-10\log_{10}R_b$ (2 Mbit/s) & $-63{,}01$ & $-63{,}01$ & dB \\
+        Perda de implementação & $-1{,}00$ & $-1{,}00$ & dB \\
+        \textbf{$E_b/N_0$ disponível} & \textbf{8,12} & \textbf{19,13} & dB \\
+        $E_b/N_0$ requerido (BER $10^{-5}$) & 4,40 & 4,40 & dB \\
+        \textbf{Margem} & \textbf{3,72} & \textbf{14,73} & dB \\
+        $R_b$ máxima com 3 dB de margem & 2,36 & 29,8 & Mbit/s \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Downlink às 10h00 (\texorpdfstring{$\varepsilon = 90°$}{90 graus})}
+
+Às 10h00 o satélite está no zênite, a 550 km. A perda em espaço livre cai para 154,30 dB e a margem sobe para 14,73 dB (Figuras~\ref{fig:sw_lb90} e \ref{fig:sw_lb90_tab}). A comunicação no instante pedido é garantida com 11,7 dB de folga além da margem mínima. O programa indica que 0,07 W de RF bastariam nessa geometria. Essa sobra não é desperdício: é o que garante o enlace nas bordas da passagem, onde a distância é três vezes maior.
+
+\print{18_lb_down90_resultados.png}{Calculadora 20, \textit{downlink} no zênite às 10h00: resultados principais.}{fig:sw_lb90}
+
+\print{19_lb_down90_tabela.png}{Calculadora 20: tabela de \textit{link budget} do \textit{downlink} no zênite.}{fig:sw_lb90_tab}
+
+\subsection{Uplink de telecomando}
+
+O \textit{uplink} em 2,075 GHz usa o SSPA de 5 W (6,99 dBW), 1,5 dB de perdas entre o SSPA e o alimentador e a antena de 1,2 m (25,73 dBi), o que dá $EIRP = 31{,}22$ dBW. No satélite, $G = 0$ dBi e $T_{sys} = 600$ K resultam em $G/T = -27{,}78$ dB/K. A 10° de elevação a margem é de 12,69 dB (Figuras~\ref{fig:sw_up} e \ref{fig:sw_up_tab}). A margem alta foi escolhida de propósito. Numa falha de atitude, a antena de baixo ganho do CubeSat pode apresentar nulos de 10 dB na direção da estação, e o telecomando precisa chegar mesmo assim. O programa indica que 0,54 W fechariam o enlace com 3 dB de margem e antena ideal.
+
+\print{20_lb_up_resultados.png}{Calculadora 20, \textit{uplink} de telecomando a 10° de elevação: resultados principais.}{fig:sw_up}
+
+\print{21_lb_up_tabela.png}{Calculadora 20: tabela de \textit{link budget} do \textit{uplink} de telecomando a 10° de elevação.}{fig:sw_up_tab}
+
+\subsection{Varredura de disponibilidade}
+
+A varredura em $p$ da calculadora 20 mostra que, em banda S, a margem praticamente não depende da disponibilidade escolhida. A 10° de elevação, o \textit{downlink} tem margem de 3,76 dB para $p = 1\%$, 3,72 dB para $p = 0{,}1\%$ e 3,58 dB para $p = 0{,}01\%$. O requisito de 3 dB é cumprido até 99,99\% do ano. Num projeto em banda Ka, a mesma varredura teria diferenças de dezenas de decibéis.
+
+\subsection{Desempenho ao longo da passagem e volume de dados}
+
+As funções do \texttt{linkbudget.py} foram aplicadas a cada segundo da passagem, com a distância e a elevação da propagação orbital e os mesmos parâmetros das tabelas anteriores. O resultado está na Figura~\ref{fig:margem}. A margem do \textit{downlink} fica acima de 3 dB durante toda a janela com $\varepsilon \ge 10°$ e chega a 14,7 dB às 10h00. O \textit{uplink} fica entre 12,7 e 23,3 dB. A 10° de elevação esses valores coincidem com os da calculadora 20 a menos de 0,05 dB. A diferença vem da distância: a propagação desconta a altitude de 1,1 km da estação e a calculadora não.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Fotos/passagem_margem.png}
+    \caption{Margem sobre o $E_b/N_0$ requerido ao longo da passagem das 10h, calculada com as funções do \texttt{linkbudget.py}. Faixa cinza: $\varepsilon \ge 10°$; linha tracejada: margem mínima de 3 dB.}
+    \label{fig:margem}
+\end{figure}
+
+Com taxa fixa de 2 Mbit/s durante os 473 s de janela útil, o volume transferido é
+\begin{equation*}
+    V = R_b\,t = 2\times10^{6} \times 473 = 9{,}46\times10^{8}\ \text{bit} \approx 118\ \text{MB},
+\end{equation*}
+acima dos 100 MB pedidos. A margem de 14,7 dB no centro da passagem permitiria taxas bem maiores com modulação e codificação adaptativas (ACM). O limite nesse caso deixa de ser a potência e passa a ser a largura da canalização de banda S autorizada.
+
+% =====================================================================
+\section{Simulação no STK}
+\label{sec:stk}
+% =====================================================================
+
+O cenário foi reproduzido no STK para conferir, com um propagador e um modelo de enlace independentes, a janela de acesso e o balanço calculado. Esta seção descreve a configuração usada, para que a simulação possa ser repetida, e compara os resultados.
+
+\subsection{Configuração do cenário}
+
+\begin{enumerate}
+    \item \textbf{Cenário.} Novo cenário \texttt{CubeSat\_FCTE}, com período de análise de \texttt{25 Dec 2026 12:00:00.000 UTCG} a \texttt{25 Dec 2026 14:00:00.000 UTCG} e passo de animação de 1 s.
+    \item \textbf{Ambiente de RF.} Em \textit{Scenario} $\rightarrow$ \textit{Properties} $\rightarrow$ \textit{RF} $\rightarrow$ \textit{Environment}, ativar a absorção atmosférica (modelo ITU-R P.676) e a atenuação por chuva (ITU-R P.618) com indisponibilidade de 0,1\%.
+    \item \textbf{Estação.} Inserir um \textit{Facility} \texttt{FCTE\_UnB\_Gama} em latitude $-15{,}9893°$, longitude $-48{,}0443°$ e altitude 1100 m. Em \textit{Constraints} $\rightarrow$ \textit{Basic}, definir elevação mínima de 10°.
+    \item \textbf{Satélite.} Inserir um \textit{Satellite} \texttt{CubeSat\_3U} com propagador \textit{J2Perturbation} e passo de 10 s. Em \textit{Orbit Epoch}, colocar \texttt{25 Dec 2026 13:00:00.000 UTCG}. Escolher \textit{Coordinate Type} = \textit{Classical} e \textit{Coordinate System} = \textit{TrueOfDate}, e preencher os elementos da coluna TOD da Tabela~\ref{tab:elementos}. Se o sistema de coordenadas for deixado no padrão ICRF, usar a coluna ICRF/J2000.
+    \item \textbf{Transmissor do CubeSat.} No satélite, inserir um \textit{Transmitter} \texttt{Tx\_S} do tipo \textit{Medium Transmitter Model}: frequência 2,25 GHz, potência 0 dBW, ganho de antena 6 dBi, polarização RHCP, taxa de dados 2 Mb/s, modulação QPSK. Em \textit{Additional Gains and Losses}, colocar $-1$ dB em \textit{Post-Transmit Gain}.
+    \item \textbf{Rastreio da antena.} No STK 11 o \textit{Receiver} não tem apontamento próprio: a antena embutida fica fixa em relação ao objeto pai, e numa \textit{Facility} isso significa apontar para o zênite. Para a antena rastrear o satélite, inserir na estação um \textit{Sensor} \texttt{Antena\_FCTE} com \textit{Pointing} $\rightarrow$ \textit{Targeted}, alvo \texttt{CubeSat\_3U}, e cone simples de 3,9° (metade do feixe de 3 dB da parabólica em 2,25 GHz).
+    \item \textbf{Receptor da estação.} No sensor \texttt{Antena\_FCTE}, inserir um \textit{Receiver} \texttt{Rx\_S} do tipo \textit{Complex Receiver Model}, com antena \textit{Parabolic} de 1,2 m, eficiência de 55\%, orientação az 0° e el 90° (alinhada ao eixo do sensor) e polarização RHCP. Em \textit{System Noise Temperature}, escolher \textit{Calculate}, com perda de linha de 0,2 dB entre antena e LNA, LNA de fator de ruído 0,7 dB e ganho de 30 dB. Em \textit{Antenna Noise}, ativar sol, atmosfera, chuva e radiação cósmica. A contribuição da Terra só pode ser ativada em receptores em órbita, então os 30 K do solo usados na calculadora entram em \textit{Other} = 30 K. Em \textit{Additional Gains and Losses}, colocar $-1{,}3$ dB em \textit{Pre-Receive Gain} para representar a polarização (0,3 dB) e as outras perdas (1,0 dB) do orçamento.
+    \item \textbf{Uplink (opcional).} Repetir os passos 5 a 7 com um transmissor \texttt{Tx\_TC} na estação (2,075 GHz, 6,99 dBW, parabólica 1,2 m, $-1{,}5$ dB após o transmissor, 64 kb/s, BPSK) e um receptor \texttt{Rx\_TC} no satélite (\textit{Medium Receiver Model}, ganho 0 dBi, $T_{sys}$ = 600 K).
+    \item \textbf{Acessos e relatórios.} Calcular o \textit{Access} entre \texttt{FCTE\_UnB\_Gama} e \texttt{CubeSat\_3U} e gerar o relatório \textit{AER} e o \textit{Access Report}. Calcular o \textit{Access} entre \texttt{Tx\_S} e \texttt{Rx\_S}, gerar o relatório \textit{Link Budget - Detailed} e os gráficos de $C/N_0$, $E_b/N_0$ e BER em função do tempo.
+\end{enumerate}
+
+Na comparação com o cálculo, três diferenças de modelagem precisam ser levadas em conta. O STK não desconta a perda de implementação do modem, por isso a Tabela~\ref{tab:stk} traz o $E_b/N_0$ da calculadora sem esse 1 dB. Os modelos de nuvem e de cintilação do STK ficaram desligados, o que tira cerca de 0,4 dB de perdas do enlace simulado. A terceira diferença está na temperatura de ruído, discutida na Seção~\ref{sec:stk_res}.
+
+\subsection{Resultados da simulação}
+\label{sec:stk_res}
+
+\figstk{cenario_3d.png}{Cenário no STK às 13:00:00 UTCG (10h00 BRT) de 25/12/2026: trecho da órbita heliossíncrona, CubeSat no zênite da FCTE e cone do sensor \texttt{Antena\_FCTE} apontado para o satélite.}{fig:stk_3d}
+
+\figstk{access_report.png}{STK: relatório de acesso entre a estação da FCTE e o CubeSat, com elevação mínima de 10°.}{fig:stk_access}
+
+\figstk{aer_grafico.png}{STK: azimute (verde), elevação (vermelho) e distância (azul, eixo da direita) entre 12:56 e 13:04 UTC, com passo de 1 s. O pico no azimute às 13:00 é a passagem pelo zênite.}{fig:stk_aer}
+
+\figstk{link_budget.png}{STK: relatório \textit{Link Budget - Detailed} do \textit{downlink} \texttt{Tx\_S} $\rightarrow$ \texttt{Rx\_S}, de minuto em minuto entre 12:56 e 13:04 UTC. O relatório é largo e foi capturado em trechos, de cima para baixo na ordem das colunas.}{fig:stk_lb}
+
+\figstk{ebno_grafico.png}{STK: $E_b/N_0$ do \textit{downlink} durante todo o acesso entre \texttt{Tx\_S} e \texttt{Rx\_S} (12:53:58 a 13:06:05 UTC).}{fig:stk_ebno}
+
+Como a taxa é fixa em 2 Mbit/s, o $C/N_0$ é o $E_b/N_0$ da Figura~\ref{fig:stk_ebno} somado de 63,0 dB. Mesmo com o satélite no horizonte, o $E_b/N_0$ fica entre 4,7 e 5,0 dB, acima dos 4,4 dB requeridos.
+
+A Tabela~\ref{tab:stk} compara os valores esperados pelo cálculo com os obtidos no STK em três instantes da passagem.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparação entre o cálculo (calculadora de enlaces e \texttt{linkbudget.py}) e o STK para o \textit{downlink}. O $E_b/N_0$ da coluna de cálculo está sem a perda de implementação, como no STK.}
+    \label{tab:stk}
+    \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{2}{c}{12:56:05 UTC} & \multicolumn{2}{c}{13:00:00 UTC} & \multicolumn{2}{c}{13:03:57 UTC} \\
+        Grandeza & Cálculo & STK & Cálculo & STK & Cálculo & STK \\
+        \midrule
+        Elevação [°] & 10,05 & 10,05 & 90,00 & 89,97 & 10,03 & 10,02 \\
+        Azimute [°] & 11,7 & 11,7 & -- & -- & 191,1 & 191,1 \\
+        Distância [km] & 1806,8 & 1806,7 & 550,5 & 550,5 & 1821,9 & 1822,0 \\
+        $L_{fs}$ [dB] & 164,63 & 164,63 & 154,31 & 154,31 & 164,70 & 164,70 \\
+        $T_{sys}$ [K] & 135,0 & 88,9 & 122,7 & 84,1 & 135,0 & 89,0 \\
+        $G/T$ [dB/K] & 5,14 & 6,95 & 5,55 & 7,19 & 5,13 & 6,94 \\
+        $C/N_0$ [dBHz] & 72,18 & 74,40 & 83,13 & 85,15 & 72,10 & 74,32 \\
+        $E_b/N_0$ [dB] & 9,17 & 11,39 & 20,12 & 22,14 & 9,09 & 11,31 \\
+        Doppler [kHz] & $+52{,}1$ & $+52{,}1$ & 0 & 0,0 & $-52{,}1$ & $-52{,}2$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A geometria do STK coincide com a do cálculo. O acesso entre a estação e o CubeSat com elevação mínima de 10° vai de 12:56:04,5 a 13:03:57,2 UTC (472,7 s), contra 12:56:05 a 13:03:57 UTC (473 s) previstos. Sem a restrição de elevação, o acesso entre \texttt{Tx\_S} e \texttt{Rx\_S} vai de 12:53:58,4 a 13:06:04,7 UTC, também a menos de 1 s da Tabela~\ref{tab:passagens}. A elevação máxima é de 89,97° às 13:00:00 UTC. Distância, perda no espaço livre e Doppler diferem do cálculo só na primeira casa decimal. O azimute no zênite não aparece na tabela porque não é definido quando a elevação é 90°.
+
+No balanço de potência, o STK dá um $C/N_0$ cerca de 2,2 dB maior a 10° de elevação e 2,0 dB maior no zênite. Os 0,4 dB de nuvem e cintilação explicam parte disso. O resto vem do $G/T$, que no STK é 1,6 a 1,8 dB melhor porque a temperatura de sistema sai menor (89 K contra 135 K a 10°). A calculadora toma o céu a 36,6 K durante o evento de chuva, com gases, nuvem, cintilação e chuva somados, e inclui o ruído do SDR depois do LNA. O STK calcula 22,2 K de temperatura de antena a 10° (3,9 K de atmosfera, 1,9 K de chuva, 1,4 K de radiação cósmica e 15 K da parcela \textit{Other}) e não modela o estágio depois do LNA. Mesmo com os valores mais conservadores da calculadora, o \textit{downlink} fecha no pior caso. No STK, o $E_b/N_0$ fica acima de 11 dB em toda a janela útil, com BER inferior a $10^{-7}$ a 10° de elevação.
+
+% =====================================================================
+\section{Discussão}
+\label{sec:discussao}
+% =====================================================================
+
+\paragraph{O pior caso está nas bordas da passagem.} O projeto foi dimensionado para 10° de elevação, onde a perda em espaço livre é 10,4 dB maior que no zênite. O pedido de comunicação às 10h00 é atendido com folga porque a órbita foi desenhada para culminar nesse instante. Se o instante caísse na borda da passagem, a margem seria de 3,7 dB, ainda acima do mínimo.
+
+\paragraph{Passagem zenital e o rotor azimute e elevação.} Uma passagem exatamente pelo zênite é o caso mais difícil para um rotor azimute e elevação. O azimute salta 180° no instante da culminação (Figura~\ref{fig:passagem}), e a velocidade angular exigida tende a infinito. Aqui o feixe largo da antena de 1,2 m resolve o problema. A velocidade angular do satélite visto do zênite é cerca de $v/h = 7{,}585/550$ rad/s $\approx 0{,}79$°/s. Com $\theta_{3dB} = 7{,}8°$, o satélite permanece dentro do feixe por cerca de 10 s se a antena ficar parada apontando para o zênite enquanto o azimute gira. Uma antena maior, de feixe estreito, exigiria montagem X-Y ou rotor com terceiro eixo.
+
+\paragraph{Doppler.} O desvio vai de $+52{,}9$ kHz a $-52{,}9$ kHz e varia mais rápido perto do zênite, cerca de 0,74 kHz/s. O receptor da estação precisa pré-compensar a frequência com a efeméride do satélite, por exemplo com TLE e programas como o Gpredict controlando o SDR. A malha de portadora do demodulador fica então responsável só pelo resíduo.
+
+\paragraph{Ionosfera.} Brasília fica sob a crista sul da anomalia equatorial de ionização, onde a cintilação ionosférica em bandas L e S pode ser forte. O fenômeno se concentra depois do pôr do sol, entre o fim da tarde e a madrugada. A passagem das 10h ocorre num período calmo, e os 0,3 dB de cintilação do orçamento são suficientes. A passagem noturna das 21h47 (Tabela~\ref{tab:passagens}) poderia sofrer desvanecimentos maiores.
+
+\paragraph{Limitações do modelo.} A tabela de gases da calculadora começa em 4 GHz, e para 2,25 GHz o programa usou os coeficientes de 4 GHz, como avisa nas capturas. A atenuação gasosa de 0,24 dB a 10° está superestimada, o que deixa o resultado do lado conservador. O ganho da antena \textit{patch} foi tratado como constante porque o ADCS aponta o satélite para a estação. Sem esse apontamento, a 10° de elevação a estação ficaria a cerca de 65° do eixo da \textit{patch}, onde o ganho cai alguns decibéis, e a margem de 3,7 dB não seria suficiente.
+
+% =====================================================================
+\section{Conclusão}
+% =====================================================================
+
+O enlace entre um CubeSat 3U em órbita heliossíncrona de 550 km e uma estação terrena na FCTE/UnB foi projetado e verificado para a condição pedida, a comunicação às 10h00 de 25 de dezembro de 2026. A órbita foi escolhida para culminar no zênite da estação exatamente nesse instante, com janela útil de 7,9 min acima de 10° de elevação, das 09:56:05 às 10:03:57.
+
+Com 1 W de RF, antena \textit{patch} de 6 dBi no satélite e parabólica de 1,2 m na estação, o \textit{downlink} de 2 Mbit/s em banda S fecha com margem de 3,72 dB no pior caso de elevação e de 14,73 dB às 10h00. Isso permite transferir cerca de 118 MB por passagem. O \textit{uplink} de telecomando tem margem de pelo menos 12,7 dB, suficiente para comandar o satélite fora de apontamento. A PFD na superfície fica abaixo do limite do Regulamento de Radiocomunicações em toda a passagem, e a chuva tem efeito desprezível nessa faixa. Todos os parâmetros foram obtidos com a calculadora de enlaces desenvolvida pelos autores, documentada pelas capturas de tela e pela memória de cálculo exportada pelo programa. A simulação no STK, configurada como na Seção~\ref{sec:stk}, serve como verificação independente da janela de acesso e do balanço de potência.
+
+\newpage
+\nocite{*}
+\bibliographystyle{unsrt}
+\bibliography{Referências/refs}
+
+\end{document}

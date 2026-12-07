@@ -1,0 +1,46 @@
+\babel@toc {portuguese}{}\relax 
+\contentsline {section}{\numberline {1}Introdução}{2}{section.1}%
+\contentsline {section}{\numberline {2}Objetivos}{2}{section.2}%
+\contentsline {section}{\numberline {3}Fundamentação teórica}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Órbita baixa e órbita heliossíncrona}{2}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Geometria do enlace}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Antenas, polarização e apontamento}{4}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Espaço livre, EIRP e densidade de fluxo de potência}{4}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Atenuação atmosférica}{4}{subsection.3.5}%
+\contentsline {paragraph}{Gases.}{4}{section*.4}%
+\contentsline {paragraph}{Chuva.}{4}{section*.5}%
+\contentsline {paragraph}{Combinação.}{5}{section*.6}%
+\contentsline {subsection}{\numberline {3.6}Ruído e figura de mérito}{5}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Desempenho do enlace}{5}{subsection.3.7}%
+\contentsline {section}{\numberline {4}Metodologia e ferramenta de cálculo}{5}{section.4}%
+\contentsline {section}{\numberline {5}Requisitos e premissas do projeto}{6}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Missão e condição operacional}{6}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Equipamentos: valores de projeto}{6}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Estação terrena na FCTE}{7}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Escolha da faixa de frequências}{7}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Segmento espacial}{7}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Modulação e codificação}{7}{subsection.5.6}%
+\contentsline {section}{\numberline {6}Projeto da órbita e passagem das 10h}{7}{section.6}%
+\contentsline {section}{\numberline {7}Cálculo dos parâmetros com a calculadora de enlaces}{9}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Geometria, período e Doppler}{9}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Antena da estação}{10}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Polarização e ionosfera}{11}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Atenuação por chuva}{12}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Cadeia de recepção, $T_{sys}$ e $G/T$}{13}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Verificação da densidade de fluxo de potência}{14}{subsection.7.6}%
+\contentsline {section}{\numberline {8}Link budget}{15}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Downlink no pior caso ($\varepsilon = 10°$)}{15}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Downlink às 10h00 ($\varepsilon = 90°$)}{19}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Uplink de telecomando}{20}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Varredura de disponibilidade}{21}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Desempenho ao longo da passagem e volume de dados}{21}{subsection.8.5}%
+\contentsline {section}{\numberline {9}Simulação no STK}{22}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Configuração do cenário}{22}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Resultados da simulação}{23}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Discussão}{26}{section.10}%
+\contentsline {paragraph}{O pior caso está nas bordas da passagem.}{26}{section*.41}%
+\contentsline {paragraph}{Passagem zenital e o rotor azimute e elevação.}{26}{section*.42}%
+\contentsline {paragraph}{Doppler.}{26}{section*.43}%
+\contentsline {paragraph}{Ionosfera.}{26}{section*.44}%
+\contentsline {paragraph}{Limitações do modelo.}{27}{section*.45}%
+\contentsline {section}{\numberline {11}Conclusão}{27}{section.11}%
